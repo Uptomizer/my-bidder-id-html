@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kemenangan &amp; Pembayaran — MyBidder.ID</title>
+    <link rel="icon" type="image/webp" href="img/logo.webp" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="my-wins">
+    <div class="min-vh-100 d-flex flex-column">
+        <!-- Navbar -->
+        <header class="navbar navbar-expand bg-white border-bottom sticky-top app-header py-0">
+            <div class="container-xxl app-container px-3 px-sm-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-4">
+                    <a href="index.html" class="navbar-brand d-flex align-items-center gap-2 m-0 py-2">
+                        <img src="img/logo.webp" alt="MyBidder.ID" width="32" height="32" class="rounded-2 object-fit-contain" />
+                        <span class="fs-6 fw-semibold text-dark">MyBidder.ID</span>
+                    </a>
+                    <a href="katalog.html" class="d-none d-lg-inline-flex fs-xs fw-medium text-secondary">Katalog Lelang</a>
+                </div>
+
+                <form id="nav-search-form" class="d-none d-md-flex flex-grow-1 align-items-center gap-2 mx-2" style="max-width: 36rem;">
+                    <div class="position-relative flex-shrink-0">
+                        <button type="button" data-toggle="nav-cat-menu" class="btn btn-light border btn-sm d-flex align-items-center gap-2 fs-xs fw-medium px-3 py-2 text-nowrap">
+                            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" /></svg>
+                            <span id="nav-active-cat" class="d-none d-sm-inline text-truncate" style="max-width: 8rem;">Semua kategori</span>
+                            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+                        </button>
+                        <div id="nav-cat-menu" class="d-none nav-dropdown-panel nav-dropdown-cat py-2">
+                            <div class="px-3 py-1 fs-xs fw-medium text-secondary">Kategori lelang</div>
+                            <div id="nav-cat-list"></div>
+                        </div>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <input id="nav-search-input" type="text" placeholder="Cari barang lelang..." class="form-control fs-xs py-2" />
+                        <button type="submit" aria-label="Cari" class="btn btn-light border px-3">
+                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <div id="nav-auth-user" class="d-none d-flex align-items-center gap-2">
+                        <div class="position-relative">
+                            <button type="button" data-toggle="nav-notif-menu" class="btn btn-light bg-white border btn-sm position-relative d-flex align-items-center justify-content-center p-0" style="width: 2.25rem; height: 2.25rem;" title="Notifikasi">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+                                <span id="nav-notif-badge" class="d-none position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger font-mono fs-3xs"></span>
+                            </button>
+                            <div id="nav-notif-menu" class="d-none nav-dropdown-panel nav-dropdown-notif overflow-hidden">
+                                <div class="px-3 py-2 bg-light border-bottom d-flex align-items-center justify-content-between gap-2">
+                                    <span id="nav-notif-title" class="fs-xs fw-semibold text-dark">Notifikasi terbaru</span>
+                                    <button type="button" id="nav-mark-all-read" data-action="mark-all-read" class="d-none btn btn-link btn-sm p-0 fs-2xs text-secondary text-decoration-none">Tandai semua dibaca</button>
+                                </div>
+                                <div id="nav-notif-list" class="overflow-y-auto" style="max-height: 20rem;"></div>
+                                <div id="nav-notif-empty" class="d-none px-3 py-4 text-center fs-xs text-secondary">Belum ada notifikasi</div>
+                                <div class="p-2 bg-light border-top">
+                                    <a href="notifikasi.html" class="btn btn-light bg-white border btn-sm w-100 fs-xs fw-medium">Show More Notifikasi (Lihat Semua) →</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="position-relative">
+                            <button type="button" data-toggle="nav-profile-menu" class="btn btn-light bg-white border btn-sm d-flex align-items-center gap-2 px-2 py-1">
+                                <span id="nav-user-initial" class="badge text-bg-dark d-flex align-items-center justify-content-center" style="width: 1.5rem; height: 1.5rem;">U</span>
+                                <span id="nav-user-name" class="d-none d-sm-inline fs-xs fw-medium text-dark text-truncate" style="max-width: 7rem;">Pengguna</span>
+                            </button>
+                            <div id="nav-profile-menu" class="d-none nav-dropdown-panel nav-dropdown-profile py-2">
+                                <div class="px-3 py-2 border-bottom">
+                                    <p id="nav-profile-name" class="fs-xs fw-semibold text-dark text-truncate mb-0"></p>
+                                    <p id="nav-profile-email" class="fs-2xs text-secondary text-truncate mb-0"></p>
+                                </div>
+                                <a id="nav-link-admin" href="admin.html" class="d-none nav-dropdown-item">Panel Administrator</a>
+                                <div id="nav-links-user">
+                                    <a href="tawaran-saya.html" class="nav-dropdown-item">Tawaran Saya</a>
+                                    <a href="kemenangan.html" class="nav-dropdown-item">Kemenangan &amp; Bayar</a>
+                                </div>
+                                <a href="notifikasi.html" class="nav-dropdown-item">Semua Notifikasi</a>
+                                <div class="border-top mt-1 pt-1">
+                                    <button type="button" data-action="logout" class="nav-dropdown-item text-danger">Keluar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="nav-auth-guest" class="d-flex align-items-center gap-2">
+                        <a href="login.html" class="btn btn-light bg-transparent border-0 btn-sm fs-xs fw-medium px-3 py-2">Masuk</a>
+                        <a href="register.html" class="btn btn-dark btn-sm fs-xs fw-medium px-3 py-2">Daftar</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow-1 container-xxl app-container px-3 px-sm-4 py-4">
+            <div class="card rounded-3 p-4 mb-4">
+                <h1 class="fs-5 fw-semibold text-dark mb-1">Kemenangan Lelang Saya &amp; Portal Pembayaran</h1>
+                <p class="fs-xs text-secondary mb-0">Lengkapi formulir data &amp; alamat pengiriman terlebih dahulu untuk diverifikasi Admin (maks. 1x24 jam) sebelum melanjutkan ke pembayaran</p>
+            </div>
+
+            <div id="my-wins-list" class="d-flex flex-column gap-3 mb-4"></div>
+            <div id="my-wins-empty" class="d-none card rounded-3 p-5 text-center fs-xs text-secondary">Belum ada kemenangan lelang.</div>
+            <div id="my-wins-pagination-wrap" class="d-none card rounded-3 overflow-hidden">
+                <div id="my-wins-pagination"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-top mt-auto py-4">
+            <div class="container-xxl app-container px-3 px-sm-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 fs-xs text-secondary">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="img/logo.webp" alt="MyBidder.ID" width="24" height="24" class="rounded-2 object-fit-contain" />
+                    <span class="fw-semibold small text-dark">MyBidder.ID</span>
+                    <span>— Balai Lelang Online Real-Time Terverifikasi</span>
+                </div>
+                <p class="mb-0">&copy; <span data-year>2026</span> MyBidder.ID. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal: Verifikasi Data & Alamat Pemenang -->
+    <div id="modal-winner-verif" class="d-none modal-overlay" data-modal-backdrop>
+        <div class="modal-panel p-4 fs-xs" style="max-width: 32rem;">
+            <h3 class="fs-6 fw-semibold mb-3">Formulir Verifikasi Data &amp; Alamat Pemenang</h3>
+            <form id="winner-verif-form" class="d-flex flex-column gap-3">
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <input name="full_name" required placeholder="Nama Lengkap" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-sm-6">
+                        <input name="phone" required placeholder="No. Telepon Aktif" class="form-control form-control-sm font-mono" />
+                    </div>
+                </div>
+                <textarea name="address" rows="2" required placeholder="Alamat Lengkap Pengiriman" class="form-control form-control-sm"></textarea>
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <input name="postal_code" required placeholder="Kode Pos" class="form-control form-control-sm font-mono" />
+                    </div>
+                    <div class="col-sm-6">
+                        <input name="address_detail" placeholder="No. Apartemen / Patokan (Opsional)" class="form-control form-control-sm" />
+                    </div>
+                </div>
+                <input name="notes" placeholder="Pelengkap / Catatan Lainnya (Opsional)" class="form-control form-control-sm" />
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" data-close-modal class="btn btn-light btn-sm px-3">Batal</button>
+                    <button type="submit" class="btn btn-dark btn-sm px-3">Kirim Verifikasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Unggah Bukti Pelunasan -->
+    <div id="modal-winner-pay" class="d-none modal-overlay" data-modal-backdrop>
+        <div class="modal-panel p-4 fs-xs" style="max-width: 28rem;">
+            <h3 class="fs-6 fw-semibold mb-2">Unggah Bukti Pelunasan</h3>
+            <p class="mb-3">Total: <strong id="modal-pay-amount" class="font-mono"></strong></p>
+            <form id="winner-pay-form" class="d-flex flex-column gap-3">
+                <input name="bank_name" required placeholder="Bank (BCA/Mandiri/BNI)" class="form-control form-control-sm" />
+                <input name="account_name" required placeholder="Nama Pemilik Rekening" class="form-control form-control-sm" />
+                <input name="account_number" required placeholder="Nomor Rekening" class="form-control form-control-sm font-mono" />
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" data-close-modal class="btn btn-light btn-sm px-3">Batal</button>
+                    <button type="submit" class="btn btn-success btn-sm px-3">Kirim Bukti</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-root" class="d-flex flex-column gap-2"></div>
+
+    <!-- Templates -->
+    <template id="tpl-nav-cat-item">
+        <a class="nav-dropdown-item"></a>
+    </template>
+
+    <template id="tpl-nav-notif-item">
+        <a class="d-block px-3 py-2 border-bottom text-decoration-none">
+            <p class="fs-xs fw-semibold text-dark mb-0" data-notif-title></p>
+            <p class="fs-xs text-secondary mt-1 mb-0 line-clamp-2" data-notif-message></p>
+            <span class="fs-2xs text-secondary opacity-75 font-mono mt-1 d-block" data-notif-time></span>
+        </a>
+    </template>
+
+    <template id="tpl-win-card">
+        <div class="card rounded-3 p-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img data-win-img src="" alt="" width="80" height="80" class="rounded-3 object-fit-cover bg-light flex-shrink-0" />
+                <div>
+                    <span data-win-invoice class="fs-2xs font-mono text-secondary d-block"></span>
+                    <h3 data-win-title class="fw-semibold small text-dark mb-1"></h3>
+                    <p data-win-price class="font-mono fw-semibold fs-6 text-dark mb-2"></p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span data-win-status class="badge fw-medium fs-xs"></span>
+                        <span data-win-tracking class="d-none badge fs-xs font-mono bg-emerald-soft text-emerald-dark border border-emerald-soft"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" data-open-verif-form class="d-none btn btn-dark btn-sm px-3 py-2 fs-xs fw-medium">Isi Form Data &amp; Alamat</button>
+                <button type="button" data-open-pay-form class="d-none btn btn-success btn-sm px-3 py-2 fs-xs fw-medium">Lanjut ke Pembayaran</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-pagination">
+        <div class="px-3 py-3 bg-light border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 fs-xs">
+            <div class="d-flex align-items-center gap-2 text-secondary tabular-nums">
+                <span>Menampilkan <strong data-pg-range class="fw-medium text-dark"></strong> dari <strong data-pg-total class="fw-medium text-dark"></strong></span>
+                <span class="opacity-50">•</span>
+                <span data-pg-perpage class="font-mono"></span>
+            </div>
+            <div data-pg-controls class="d-flex flex-wrap align-items-center justify-content-center gap-1 tabular-nums"></div>
+            <span data-pg-single class="d-none font-mono text-secondary">Hal 1/1</span>
+        </div>
+    </template>
+
+    <template id="tpl-page-link">
+        <a class="btn btn-sm fs-xs fw-medium"></a>
+    </template>
+
+    <template id="tpl-toast">
+        <div class="app-toast p-3 fs-xs">
+            <p class="fw-semibold mb-0" data-toast-title></p>
+            <p class="mt-1 mb-0 opacity-75" data-toast-message></p>
+        </div>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
