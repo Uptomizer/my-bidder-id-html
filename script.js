@@ -163,6 +163,14 @@
             if (sub) return `${file}#${sub}${str ? `?${str}` : ''}`;
             return `${file}${str ? `#?${str}` : ''}`;
         },
+        queryUrl(file, params) {
+            const qs = new URLSearchParams();
+            Object.entries(params || {}).forEach(([k, v]) => {
+                if (v !== '' && v !== null && v !== undefined) qs.set(k, String(v));
+            });
+            const str = qs.toString();
+            return `${file}${str ? `?${str}` : ''}`;
+        },
         renderPagination(container, p, urlFn) {
             if (!container) return;
             container.replaceChildren();
@@ -969,33 +977,13 @@
         UI.renderPagination(DOM.byId('notif-page-pagination'), paged, (p) => `notifikasi.html#?page=${p}`);
     }
 
-    function renderAdmin(sub, q) {
+    function renderAdmin(page, q) {
         const user = Store.getCurrentUser();
         if (!Store.isAdmin(user)) { window.location.href = 'login.html'; return; }
         Store.closeEnded();
-
-        const section = sub || 'dashboard';
         DOM.setText(DOM.byId('admin-user-name'), user.name);
 
-        document.querySelectorAll('[data-admin-nav]').forEach((el) => {
-            const id = el.getAttribute('data-admin-nav');
-            el.classList.toggle('active', section.startsWith(id));
-        });
-
-        document.querySelectorAll('[data-admin-nav-mobile]').forEach((el) => {
-            const id = el.getAttribute('data-admin-nav-mobile');
-            const active = section.startsWith(id);
-            DOM.swapClasses(el, active ? ['btn-light'] : ['btn-dark'], active ? ['btn-dark'] : ['btn-light']);
-        });
-
-        const activePanelKey = (section === 'auctions-create' || section === 'auctions-edit') ? 'auction-form' : section;
-        document.querySelectorAll('[data-admin-section]').forEach((sec) => {
-            DOM.setHidden(sec, sec.getAttribute('data-admin-section') !== activePanelKey);
-        });
-
-        let title = 'Ringkasan Eksekutif & Statistik';
-
-        if (section === 'dashboard') {
+        if (page === 'admin-dashboard') {
             const auctions = Store.state.auctions;
             const bids = Store.state.bids.filter((b) => b.status === 'valid').slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             const pendingPay = Store.state.payments.filter((p) => p.status === 'pending_verification');
@@ -1022,16 +1010,15 @@
                 DOM.setText(row.querySelector('[data-col-amount]'), UI.formatRupiah(b.amount));
                 tbody.appendChild(row);
             });
-            UI.renderPagination(DOM.byId('admin-dash-bids-pagination'), bp, (p) => `admin.html#dashboard?bp=${p}`);
-        } else if (section === 'auctions') {
-            title = 'Manajemen Lot Lelang';
+            UI.renderPagination(DOM.byId('admin-dash-bids-pagination'), bp, (p) => UI.queryUrl('admin.html', { bp: p }));
+        } else if (page === 'admin-auctions') {
             const status = q.status || '';
             const search = (q.search || '').trim();
             let list = Store.state.auctions.slice();
             if (status) list = list.filter((a) => a.status === status);
             if (search) list = list.filter((a) => a.title.toLowerCase().includes(search.toLowerCase()));
             const paged = UI.paginate(list, parseInt(q.page || '1', 10), 6);
-            const url = (p) => UI.pageUrl('admin.html', { status, search, page: 1, ...p }, 'auctions');
+            const url = (p) => UI.queryUrl('admin-lelang.html', { status, search, page: 1, ...p });
 
             DOM.byId('admin-auction-search').value = search;
             DOM.byId('admin-auction-status').value = status;
@@ -1054,7 +1041,7 @@
                     const edit = row.querySelector('[data-edit-auction]');
                     const del = row.querySelector('[data-delete-auction]');
                     rel.setAttribute('data-release-auction', String(a.id));
-                    edit.setAttribute('href', `admin.html#auctions-edit?id=${a.id}`);
+                    edit.setAttribute('href', `admin-lelang-form.html?id=${a.id}`);
                     del.setAttribute('data-delete-auction', String(a.id));
                     DOM.setHidden(rel, false);
                     DOM.setHidden(edit, false);
@@ -1069,9 +1056,10 @@
                 tbody.appendChild(row);
             });
             UI.renderPagination(DOM.byId('admin-auctions-pagination'), paged, (p) => url({ page: p }));
-        } else if (section === 'auctions-create' || section === 'auctions-edit') {
-            const ex = section === 'auctions-edit' ? Store.state.auctions.find((a) => a.id === Number(q.id)) : null;
-            title = ex ? 'Edit Lot Lelang' : 'Tambah Lot Lelang';
+        } else if (page === 'admin-auction-form') {
+            const ex = q.id ? Store.state.auctions.find((a) => a.id === Number(q.id)) : null;
+            const title = ex ? 'Edit Lot Lelang' : 'Tambah Lot Lelang';
+            DOM.setText(DOM.byId('admin-page-title'), title);
             DOM.setText(DOM.byId('admin-auction-form-title'), title);
 
             const form = DOM.byId('admin-auction-form');
@@ -1096,8 +1084,7 @@
             form.description.value = ex?.description || '';
             DOM.byId('auction-image-file').value = '';
             DOM.setText(DOM.byId('auction-compress-info'), '');
-        } else if (section === 'bids') {
-            title = 'Verifikasi & Moderasi Penawaran';
+        } else if (page === 'admin-bids') {
             const search = (q.search || '').trim();
             const status = q.status || '';
             const ds = q.data_status || '';
@@ -1118,7 +1105,7 @@
             }
 
             const paged = UI.paginate(list, parseInt(q.page || '1', 10), 6);
-            const url = (p) => UI.pageUrl('admin.html', { search, status, data_status: ds, date, page: 1, ...p }, 'bids');
+            const url = (p) => UI.queryUrl('admin-penawaran.html', { search, status, data_status: ds, date, page: 1, ...p });
 
             DOM.byId('admin-bids-search').value = search;
             DOM.byId('admin-bids-status').value = status;
@@ -1162,8 +1149,7 @@
                 tbody.appendChild(row);
             });
             UI.renderPagination(DOM.byId('admin-bids-pagination'), paged, (p) => url({ page: p }));
-        } else if (section === 'payments') {
-            title = 'Validasi Pembayaran & Pengiriman';
+        } else if (page === 'admin-payments') {
             const paged = UI.paginate(Store.state.payments, parseInt(q.page || '1', 10), 6);
             const tbody = DOM.byId('admin-payments-tbody');
             tbody.replaceChildren();
@@ -1192,9 +1178,8 @@
                 }
                 tbody.appendChild(row);
             });
-            UI.renderPagination(DOM.byId('admin-payments-pagination'), paged, (p) => `admin.html#payments?page=${p}`);
-        } else if (section === 'categories') {
-            title = 'Manajemen Kategori Lelang';
+            UI.renderPagination(DOM.byId('admin-payments-pagination'), paged, (p) => UI.queryUrl('admin-pembayaran.html', { page: p }));
+        } else if (page === 'admin-categories') {
             const paged = UI.paginate(Store.state.categories, parseInt(q.page || '1', 10), 6);
             const tbody = DOM.byId('admin-cats-tbody');
             tbody.replaceChildren();
@@ -1205,9 +1190,8 @@
                 row.querySelector('[data-delete-cat]').setAttribute('data-delete-cat', String(c.id));
                 tbody.appendChild(row);
             });
-            UI.renderPagination(DOM.byId('admin-cats-pagination'), paged, (p) => `admin.html#categories?page=${p}`);
-        } else if (section === 'users') {
-            title = 'Manajemen User';
+            UI.renderPagination(DOM.byId('admin-cats-pagination'), paged, (p) => UI.queryUrl('admin-kategori.html', { page: p }));
+        } else if (page === 'admin-users') {
             const paged = UI.paginate(Store.state.users, parseInt(q.page || '1', 10), 6);
             const tbody = DOM.byId('admin-users-tbody');
             tbody.replaceChildren();
@@ -1229,9 +1213,8 @@
                 }
                 tbody.appendChild(row);
             });
-            UI.renderPagination(DOM.byId('admin-users-pagination'), paged, (p) => `admin.html#users?page=${p}`);
-        } else if (section === 'reports') {
-            title = 'Laporan & Statistik';
+            UI.renderPagination(DOM.byId('admin-users-pagination'), paged, (p) => UI.queryUrl('admin-user.html', { page: p }));
+        } else if (page === 'admin-reports') {
             const paged = UI.paginate(Store.state.auctions, parseInt(q.page || '1', 10), 6);
             const tbody = DOM.byId('admin-reports-tbody');
             tbody.replaceChildren();
@@ -1243,10 +1226,8 @@
                 DOM.setText(row.querySelector('[data-col-status]'), a.status);
                 tbody.appendChild(row);
             });
-            UI.renderPagination(DOM.byId('admin-reports-pagination'), paged, (p) => `admin.html#reports?page=${p}`);
+            UI.renderPagination(DOM.byId('admin-reports-pagination'), paged, (p) => UI.queryUrl('admin-laporan.html', { page: p }));
         }
-
-        DOM.setText(DOM.byId('admin-page-title'), title);
     }
 
     let uploadedImg = null;
@@ -1264,14 +1245,14 @@
 
     function render() {
         updateYears();
-        const { page, sub, query } = getContext();
+        const { page, query } = getContext();
         if (page === 'landing') renderLanding(query);
         else if (page === 'catalog') renderCatalog(query);
         else if (page === 'detail') renderDetail(query);
         else if (page === 'my-bids') renderMyBids(query);
         else if (page === 'my-wins') renderMyWins(query);
         else if (page === 'notifications') renderNotifications(query);
-        else if (page === 'admin') renderAdmin(sub, query);
+        else if (page.startsWith('admin-')) renderAdmin(page, query);
     }
 
     document.addEventListener('click', (e) => {
@@ -1384,7 +1365,7 @@
             DOM.setText(DOM.byId('modal-release-title'), a.title);
             DOM.setText(DOM.byId('modal-release-ob'), `OB: ${UI.formatRupiah(a.starting_price)}`);
             DOM.setText(DOM.byId('modal-release-desc'), a.description);
-            DOM.byId('modal-release-edit-link').setAttribute('href', `admin.html#auctions-edit?id=${a.id}`);
+            DOM.byId('modal-release-edit-link').setAttribute('href', `admin-lelang-form.html?id=${a.id}`);
             DOM.byId('modal-confirm-release-btn').setAttribute('data-confirm-release', String(a.id));
             UI.openModal('modal-release-auction');
             return;
@@ -1584,7 +1565,7 @@
                 images: uploadedImg ? [uploadedImg] : undefined,
             }, f.getAttribute('data-edit-id') || null);
             uploadedImg = null;
-            location.hash = '#auctions';
+            window.location.href = 'admin-lelang.html';
         } else if (f.id === 'admin-cat-form') {
             e.preventDefault();
             Store.addCat(f.name.value, f.description.value);
@@ -1602,10 +1583,10 @@
         const el = e.target;
         const { query } = getContext();
         if (el.id === 'catalog-sort-select') location.hash = UI.pageUrl('katalog.html', { ...query, sort: el.value, page: 1 }).split('#')[1] || '';
-        else if (el.id === 'admin-auction-status') location.hash = UI.pageUrl('admin.html', { ...query, status: el.value, page: 1 }, 'auctions').split('#')[1];
-        else if (el.id === 'admin-bids-status') location.hash = UI.pageUrl('admin.html', { ...query, status: el.value, page: 1 }, 'bids').split('#')[1];
-        else if (el.id === 'admin-bids-data-status') location.hash = UI.pageUrl('admin.html', { ...query, data_status: el.value, page: 1 }, 'bids').split('#')[1];
-        else if (el.id === 'admin-bids-date') location.hash = UI.pageUrl('admin.html', { ...query, date: el.value, page: 1 }, 'bids').split('#')[1];
+        else if (el.id === 'admin-auction-status') window.location.href = UI.queryUrl('admin-lelang.html', { ...query, status: el.value, page: 1 });
+        else if (el.id === 'admin-bids-status') window.location.href = UI.queryUrl('admin-penawaran.html', { ...query, status: el.value, page: 1 });
+        else if (el.id === 'admin-bids-data-status') window.location.href = UI.queryUrl('admin-penawaran.html', { ...query, data_status: el.value, page: 1 });
+        else if (el.id === 'admin-bids-date') window.location.href = UI.queryUrl('admin-penawaran.html', { ...query, date: el.value, page: 1 });
         else if (el.id === 'auction-image-file' && el.files[0]) {
             const origKB = Math.round(el.files[0].size / 1024);
             uploadedImg = await UI.compressToWebP(el.files[0]);
@@ -1617,8 +1598,8 @@
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
         const { query } = getContext();
-        if (e.target.id === 'admin-auction-search') location.hash = UI.pageUrl('admin.html', { ...query, search: e.target.value, page: 1 }, 'auctions').split('#')[1];
-        else if (e.target.id === 'admin-bids-search') location.hash = UI.pageUrl('admin.html', { ...query, search: e.target.value, page: 1 }, 'bids').split('#')[1];
+        if (e.target.id === 'admin-auction-search') window.location.href = UI.queryUrl('admin-lelang.html', { ...query, search: e.target.value, page: 1 });
+        else if (e.target.id === 'admin-bids-search') window.location.href = UI.queryUrl('admin-penawaran.html', { ...query, search: e.target.value, page: 1 });
     });
 
     setInterval(() => {

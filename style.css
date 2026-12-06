@@ -376,8 +376,3 @@ a {
     background-color: #fef2f2;
     color: #7f1d1d;
 }
-
-/* Ensure d-none always hides overlays and flex containers */
-.d-none {
-    display: none !important;
-}
